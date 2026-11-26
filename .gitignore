@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Keep the downloaded images and model weights out of the repository.
+data/oxford-iiit-pet/
+*.pt
+*.pth
