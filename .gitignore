@@ -4,5 +4,8 @@ __pycache__/
 
 # Keep the downloaded images and model weights out of the repository.
 data/oxford-iiit-pet/
+data/
+results/smoke*/
+*.zip
 *.pt
 *.pth

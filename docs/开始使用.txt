@@ -1,0 +1,38 @@
+这个版本补齐了什么
+
+1. 三种策略：仅训练分类头、微调 layer4＋分类头、全模型微调。
+2. 20%／50%／100% 数据，每组 3 个训练随机种子，总计 27 次训练。
+3. 固定、分层、互不混用的数据划分，以及一致的分类头初始权重。
+4. 验证集选 checkpoint，测试集独立评估；均值、标准差、配对差值和图表自动生成。
+5. 英文 LaTeX 报告框架，以及可在 Google Colab GPU 运行的 notebook。
+
+当前状态
+
+代码已在小规模合成数据上验证。正式 Oxford-IIIT Pet 实验尚未运行，所以报告没有填写准确率或获胜策略。原始 Word proposal 保留不改。请勿将随机图像的 smoke test 分数作为研究结果。
+
+建议的完成顺序
+
+第一步：点击 README 的 Open the notebook in Google Colab 链接，选择 GPU runtime。第一个代码单元会下载当前 GitHub 分支并显示 commit；重复运行时保持已有代码版本，避免在实验中途更新。也可以在自己的 CUDA 电脑，按 README 创建 Python 环境并安装 code/requirements.txt。
+
+第二步：先运行单元测试和 smoke test。然后将 notebook 的 RUN_MAIN 改为 True，运行完整 27 次训练。若使用命令行，在项目根目录运行：
+python code/run_experiments.py --results-dir results/main --device cuda --execute
+
+第三步：先汇总 validation，不看 test。检查是否收敛，记录最终实验方案和“一个百分点内优先选更低训练成本”的实用判断标准。学习率若要调整，在新的目录里用 validation 做，不根据 test 调参。
+python code/summarize_results.py --results-dir results/main
+
+第四步：方案确定后，将 notebook 的 RUN_TEST 改为 True，或运行：
+python code/evaluate.py --results-dir results/main --device cuda
+python code/summarize_results.py --results-dir results/main
+
+第五步：用 results/main/summary 的表和图填写 report/final_report.tex 中的 pending 内容。报告会自动读取生成的 LaTeX 表和 comparison.png。补上作者和真实硬件信息，检查每组 n=3。报告正文保持英文，适合继续按课程要求修改。
+
+第六步：下载并保留所有结果；Colab runtime 断开可能丢失未下载文件。每个训练 checkpoint 只支持整次运行完成后的跳过；中途断线不能从某个 epoch 恢复。重新运行前，把对应未完成目录移走。若要更稳健的统计，可在看测试结果前决定增加到 5 个或更多训练种子，并使用新的实验目录。
+
+报告最值得解释的四件事
+
+哪种策略在每个数据量下表现更好，差多少个百分点，跨种子波动多大；
+多出的准确率是否值得训练时间和参数数量的成本；
+小数据时深度微调是否更容易过拟合，以及学习曲线是否支持这个解释；
+哪些品种容易混淆，结合实际图像解释，并承认单一数据集和固定划分的局限。
+
+本分支包含完善后的代码、实验方案、报告框架和运行说明。正式实验完成后，结果可用于进一步完善摘要、结果、讨论和结论。
