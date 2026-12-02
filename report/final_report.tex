@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=black,linkcolor=black}
+\newcommand{\pending}[1]{\textit{[Pending: #1]}}
+\title{How Much Fine-Tuning Is Enough?\\[0.4em]\large Transfer Learning for Fine-Grained Pet Classification}
+\author{\pending{author names}\\STAT UN3108 Final Project}
+\date{\pending{submission date}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The amount of a pretrained network that is adapted to a target task can affect both predictive performance and training cost. We study three transfer-learning recipes using an ImageNet-pretrained ResNet18 on the 37-breed Oxford-IIIT Pet dataset: training a new classification head, adapting the final residual stage, and adapting the full network. Each recipe is evaluated with 20\%, 50\%, and 100\% of the available training partition, using a fixed stratified validation split and three paired training seeds. We measure accuracy, macro F1, synchronized training time, and trainable parameter count. \pending{Add the main measured differences, their variability, the cost trade-off, and the supported answer to how much adaptation is enough.}
+\end{abstract}
+
+\section{Introduction}
+Training a useful image classifier from a limited labeled dataset is a common practical challenge. Transfer learning reuses representations learned on a larger source dataset, allowing a smaller target dataset to support a new classification task. However, the extent of adaptation remains a design choice. Updating only a new classification layer is computationally economical, while updating deeper representations gives the model more freedom to distinguish the target classes.
+
+Fine-grained breed recognition is a useful setting for this comparison because classes can share shape, color, and texture. The Oxford-IIIT Pet dataset provides 37 breed categories with variation in pose, scale, and illumination \cite{parkhi}. ResNet18 provides a well-established pretrained representation using residual connections \cite{he}. We use the same backbone and data partitions across recipes so their observed differences can be interpreted within a controlled experimental protocol.
+
+We ask three questions. First, how do frozen, partial, and full adaptation compare in held-out accuracy and macro F1? Second, how much training cost accompanies any improvement? Third, does the advantage of deeper adaptation depend on the amount of labeled training data? Our directional hypothesis is that deeper adaptation may become more useful as labeled data increase, but its additional optimization demands may limit the benefit in the smallest-data condition. This hypothesis must be assessed using the measured results.
+
+\section{Data and experimental design}
+We use torchvision's Oxford-IIIT Pet category target and preserve its official \texttt{trainval} and \texttt{test} partitions \cite{torchvisionpet}. From \texttt{trainval}, we hold out approximately 15\% of each breed for validation using split seed 42. Training fractions are then selected from the remaining training images, not from the full dataset. Stratified random prefixes with subset seed 43 ensure that the 20\% subset is contained in the 50\% subset, which is contained in the full training subset. Actual counts differ slightly from nominal fractions because sampling is rounded within each class.
+
+\pending{Insert actual training counts for each fraction, validation count, and test count from the saved metrics.}
+
+The primary design is three adaptation recipes by three training fractions by three training seeds, for 27 runs. Seeds 42, 43, and 44 control model initialization, data ordering, and augmentation; the selected training and validation examples remain fixed across these seeds. A given seed receives the same initial backbone and classification head in every recipe. We save image IDs, indices, and hashes to verify pairing.
+
+Test data are not used during training, checkpoint selection, or learning-rate decisions. After the protocol is fixed using validation data, all prespecified checkpoints are evaluated on the official test partition. \pending{State whether a validation pilot was conducted and document any protocol revisions before test evaluation.}
+
+\section{Learning recipes}
+All recipes begin with the explicit ImageNet-1K V1 ResNet18 weights and a randomly initialized linear classification layer with 37 outputs. Feature extraction updates only this classification layer. Partial fine tuning updates the final residual stage, \texttt{layer4}, together with the classification layer. Full fine tuning updates every parameter.
+
+\begin{table}[ht]
+\centering
+\caption{Primary optimization protocol shared across conditions}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Optimizer & AdamW \\
+Head learning rate & $10^{-3}$ \\
+Active backbone learning rate & $10^{-4}$ \\
+Weight decay & $10^{-4}$ \\
+Schedule & Cosine decay over 15 epochs \\
+Batch size & 32 \\
+Checkpoint selection & Highest validation accuracy \\
+BatchNorm running statistics & Frozen in every recipe \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+BatchNorm behavior is controlled explicitly. Its running mean and variance remain frozen in the primary experiment. Its affine parameters follow the selected recipe's trainability. This prevents a nominally frozen backbone from changing through its running statistics. The comparison concerns these specified learning recipes; it does not establish the best attainable performance of each method after extensive tuning.
+
+Training augmentation consists of a random resized crop to $224\times224$ pixels with scale between 0.7 and 1.0, random horizontal flipping, and ImageNet normalization. Evaluation uses the selected weights' deterministic resize and center-crop preprocessing. All recipes run for the same number of epochs. Checkpoints are ranked by validation accuracy, then lower validation cross-entropy, then earlier epoch. There is no test-based early stopping.
+
+\section{Evaluation and statistical analysis}
+Accuracy measures the proportion of correct breed predictions. Macro F1 gives equal weight to each breed:
+\[
+\operatorname{MacroF1}=\frac{1}{37}\sum_{c=1}^{37}
+\frac{2\operatorname{TP}_c}{2\operatorname{TP}_c+\operatorname{FP}_c+\operatorname{FN}_c}.
+\]
+An undefined class F1 is assigned zero. Per-class support, precision, recall, and F1 are saved together with a row-normalized confusion matrix.
+
+The generalization gap is the deterministic accuracy on the selected training examples minus test accuracy at the selected checkpoint. We separately record the train--validation gap. Per-epoch training accuracy is measured on augmented batches and is not substituted for deterministic training accuracy when calculating either gap.
+
+Training cost is measured by synchronizing the accelerator before and after each training epoch and summing the elapsed times. This includes data loading and first-epoch startup, but excludes downloads, model setup, validation, final evaluations, and plotting. A separate loop time includes validation and copying improved model states. All timing comparisons must use the same hardware and software environment. \pending{Record accelerator or CPU model, package versions, worker count, and observed total runtime.}
+
+For each experimental cell, we report mean and sample standard deviation across training seeds. Strategy differences are paired by seed. For a difference $d_s$ in a metric, the exploratory interval is
+\[
+\overline{d}\ \pm\ t_{0.975,n-1}\frac{s_d}{\sqrt n}.
+\]
+This interval describes variation from training seeds conditional on one data split and a shared test set. It does not measure uncertainty from obtaining a new dataset. With only three seeds, assumptions about the distribution of seed differences are difficult to assess. Intervals are unadjusted for multiple comparisons and are interpreted descriptively rather than as confirmatory significance tests.
+
+We operationalize ``enough'' before examining the test scores: within each data fraction, identify recipes whose mean validation accuracy is within one percentage point of the highest mean, and prefer the one with lower mean training time. This is a practical decision rule, not a formal equivalence or noninferiority test. Rankings remain uncertain when variability is large relative to this tolerance.
+
+\section{Results}
+\pending{Complete the full real-data grid and verify that every metric has the intended seed count. Synthetic software checks are excluded.}
+
+\begin{table}[ht]
+\centering
+\caption{Performance across adaptation recipes and training-data conditions. Values are mean $\pm$ sample SD in percentage points. Inspect per-metric counts in the summary before using this table.}
+\small
+\IfFileExists{../results/main/summary/results_table.tex}{
+  \resizebox{\linewidth}{!}{\input{../results/main/summary/results_table.tex}}
+}{
+  \begin{tabular}{lll}
+  \toprule
+  Condition & Accuracy and macro F1 & Cost \\
+  \midrule
+  3 recipes $\times$ 3 data fractions & Pending experiments & Pending experiments \\
+  \bottomrule
+  \end{tabular}
+}
+\end{table}
+
+\IfFileExists{../results/main/summary/comparison.png}{
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../results/main/summary/comparison.png}
+\caption{Performance and synchronized training time versus training-data fraction. Error bars show sample SD across training seeds.}
+\end{figure}
+}{}
+
+\pending{For RQ1, report the paired full-minus-frozen and partial-minus-frozen accuracy and macro F1 differences at each data fraction. Express accuracy differences in percentage points. Include intervals and avoid selecting the best individual seed.}
+
+\pending{For RQ2, report training time and trainable parameters for each recipe. Calculate the additional seconds or time ratio associated with each performance gain. Explain which recipe the prespecified validation tolerance would select.}
+
+\pending{For RQ3, compare the advantage of deeper adaptation across data fractions. Examine whether differences are consistent across seeds and whether the learning curves support an optimization or overfitting explanation.}
+
+\pending{Include a representative learning curve and a real-data confusion matrix. Identify high-error breed pairs using saved predictions, inspect actual examples, and distinguish visual observations from conjectures.}
+
+\section{Discussion and limitations}
+The interpretation should combine quality, variability, and cost. A higher point estimate alone may not justify the additional computation, while a small generalization gap may reflect underfitting rather than a stronger model. \pending{Use the actual curves and paired differences to identify which explanation is supported in this experiment.}
+
+Several design choices limit the scope of the findings. We study one backbone and one dataset, so the ranking may differ for another architecture or target domain. The fixed data partition supports clean comparisons but leaves data-split uncertainty unmeasured. Three training seeds provide a limited estimate of optimization variability. ImageNet pretraining includes related animal categories, and original image-level overlap is not audited. The experiment preserves the official test split but does not establish an independently deduplicated benchmark.
+
+The fixed learning-rate policy and epoch budget may favor one recipe. A recipe that is still improving at epoch 15 should not be described as intrinsically inferior. Freezing BatchNorm statistics is an explicit choice whose effect could be examined in a separate ablation. Crop augmentation may remove relevant anatomy, which may matter for some breeds. Trainable parameter count is not a measurement of memory consumption, energy, or FLOPs, and timing includes input loading and startup effects.
+
+\section{Conclusion}
+\pending{Answer all three research questions using measured numbers. State how much adaptation was sufficient under the prespecified validation tolerance, how much training cost it saved or added, and the uncertainty that remains. Do not generalize beyond the studied recipes, dataset, and budget.}
+
+\section*{Reproducibility}
+The code records configurations, source hashes, environment versions, deterministic split manifests, epoch histories, selected model weights, and test predictions. The full grid is launched with \texttt{code/run\_experiments.py}; test evaluation is separate in \texttt{code/evaluate.py}; summaries and exploratory paired intervals are generated by \texttt{code/summarize\_results.py}. PyTorch deterministic algorithms are requested in warning mode; exact bitwise reproducibility across platforms is not guaranteed \cite{randomness}. \pending{Insert the final repository commit and identify any documented exceptions or changes from the protocol.}
+
+\begin{thebibliography}{9}
+\bibitem{parkhi} O. M. Parkhi, A. Vedaldi, A. Zisserman, and C. V. Jawahar. Cats and Dogs. \emph{IEEE Conference on Computer Vision and Pattern Recognition}, 2012. \url{https://www.robots.ox.ac.uk/~vgg/data/pets/}.
+\bibitem{he} K. He, X. Zhang, S. Ren, and J. Sun. Deep Residual Learning for Image Recognition. \emph{IEEE Conference on Computer Vision and Pattern Recognition}, 2016. \url{https://arxiv.org/abs/1512.03385}.
+\bibitem{torchvisionpet} PyTorch contributors. OxfordIIITPet dataset documentation. \url{https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.OxfordIIITPet.html}.
+\bibitem{randomness} PyTorch contributors. Reproducibility notes. \url{https://docs.pytorch.org/docs/stable/notes/randomness.html}.
+\end{thebibliography}
+\end{document}
