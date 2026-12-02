@@ -1,0 +1,30 @@
+Validation record
+
+Environment
+Python 3.9.6, macOS Apple Silicon, CPU
+PyTorch 2.8.0, torchvision 0.23.0, numpy 1.26.4
+matplotlib 3.9.4, scipy 1.13.1
+CUDA and MPS were unavailable in the execution environment.
+
+Completed checks
+- Nine unittest cases passed. They cover deterministic stratification, disjoint and nested training subsets, invalid input, known macro F1 values, torchvision's actual on-disk dataset interface with a local image fixture, identical initial heads, trainable-layer selection, frozen parameter and BatchNorm behavior after an optimizer step, active-stage BatchNorm modes, paired seed alignment, and single-seed uncertainty handling. Several cases cover multiple related invariants.
+- The default experiment planner printed exactly 27 run commands without starting training.
+- Nine synthetic CPU runs completed: all three strategies at fraction 0.2, with seeds 42, 43, and 44, one epoch each. These were balanced random 64px images and random model weights.
+- All nine saved checkpoints completed separate synthetic held-out evaluation. Predictions, per-class scores, confusion matrices, metrics, histories, and summary CSV/LaTeX files were produced.
+- Research summarization rejected synthetic runs unless the explicit QA override was set.
+- Repeating the identical suite command skipped all nine completed runs after configuration validation.
+- Repeating test evaluation skipped an already evaluated run and did not change its metrics file.
+- Training refused to overwrite a nonempty completed output directory.
+- Python source compilation and notebook code-cell parsing passed.
+- Colab's results archive export logic was exercised locally with a small fixture. The Colab service itself was not used.
+- The comparison plot and confusion matrix were opened and visually checked for readable labels and intact layout.
+- LaTeX environment nesting was checked. The report source was not compiled to PDF in this environment.
+- Git diff whitespace checks passed for tracked changes.
+
+Not completed
+- No official Oxford-IIIT Pet images or ImageNet weights were downloaded for these tests.
+- The 27-run real-data study was not executed. There are no scientific accuracy results in this delivery.
+- GPU execution, real-data convergence, final research findings, and runtime on the intended accelerator remain to be measured.
+- The English report is a source draft with explicit pending fields for authors, measured results, hardware, discussion, and conclusions.
+
+Synthetic test artifacts and the temporary Python environment are excluded from the project ZIP. The original Word proposal is preserved unchanged. The project source is intended for the proposal/fine-tuning-transfer-learning branch. The Colab setup clones that branch and prints the checked-out commit; this GitHub setup path has been reviewed but has not been executed on Colab.
