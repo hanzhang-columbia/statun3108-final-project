@@ -1,0 +1,20 @@
+{
+  "verified_utc": "2026-12-06T22:21:54.542559+00:00",
+  "completed_real_runs": 27,
+  "independently_checked_test_predictions": 99063,
+  "checkpoints_preserved": 27,
+  "groups": 9,
+  "seeds_per_group": 3,
+  "epochs_per_run": 15,
+  "test_images_per_run": 3669,
+  "validation_images_per_run": 551,
+  "training_examples_by_fraction": {
+    "0.2": 625,
+    "0.5": 1549,
+    "1.0": 3129
+  },
+  "validation_decision_preceded_test_evaluation": true,
+  "accuracy_f1_and_confusion_matrices_consistent": true,
+  "checkpoint_selection_matches_history": true,
+  "train_validation_test_ids_disjoint": true
+}

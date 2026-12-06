@@ -1,0 +1,217 @@
+{
+  "frozen_utc": "2026-12-06T22:15:12.618160+00:00",
+  "tolerance": 0.01,
+  "rule": "Within one percentage point of the highest mean validation accuracy, choose lower mean training time",
+  "test_used_for_selection": false,
+  "choices": [
+    {
+      "train_fraction": 0.2,
+      "selected_strategy": "feature_extraction",
+      "eligible_strategies": [
+        "feature_extraction"
+      ],
+      "validation_scores": [
+        {
+          "strategy": "feature_extraction",
+          "validation_accuracy_mean": 0.8735632183908046,
+          "training_time_seconds_mean": 24.00863042966667
+        },
+        {
+          "strategy": "full_fine_tuning",
+          "validation_accuracy_mean": 0.8433151845130067,
+          "training_time_seconds_mean": 48.885751667
+        },
+        {
+          "strategy": "partial_fine_tuning",
+          "validation_accuracy_mean": 0.8578342407743497,
+          "training_time_seconds_mean": 29.34823402766667
+        }
+      ]
+    },
+    {
+      "train_fraction": 0.5,
+      "selected_strategy": "feature_extraction",
+      "eligible_strategies": [
+        "feature_extraction"
+      ],
+      "validation_scores": [
+        {
+          "strategy": "feature_extraction",
+          "validation_accuracy_mean": 0.9147005444646098,
+          "training_time_seconds_mean": 59.873489501000016
+        },
+        {
+          "strategy": "full_fine_tuning",
+          "validation_accuracy_mean": 0.9038112522686026,
+          "training_time_seconds_mean": 121.25676863800003
+        },
+        {
+          "strategy": "partial_fine_tuning",
+          "validation_accuracy_mean": 0.9019963702359347,
+          "training_time_seconds_mean": 72.57715208266666
+        }
+      ]
+    },
+    {
+      "train_fraction": 1.0,
+      "selected_strategy": "feature_extraction",
+      "eligible_strategies": [
+        "feature_extraction"
+      ],
+      "validation_scores": [
+        {
+          "strategy": "feature_extraction",
+          "validation_accuracy_mean": 0.9286146400483968,
+          "training_time_seconds_mean": 120.20856899966668
+        },
+        {
+          "strategy": "full_fine_tuning",
+          "validation_accuracy_mean": 0.9171203871748336,
+          "training_time_seconds_mean": 243.00167442933338
+        },
+        {
+          "strategy": "partial_fine_tuning",
+          "validation_accuracy_mean": 0.9183303085299456,
+          "training_time_seconds_mean": 146.45066070633334
+        }
+      ]
+    }
+  ],
+  "fixed_checkpoints": [
+    {
+      "run": "feature_extraction_fraction_0.2_seed_42",
+      "config_id": "5d9f7ff6dfcb4fdc43d6f1c0d8d957b88e935a950f86dc93139b23c956637b51",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "feature_extraction_fraction_0.2_seed_43",
+      "config_id": "ffc0a5db9aabe6e3facd9e85aff9690cdeabd8c06329a56be07b13c4f1b12992",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "feature_extraction_fraction_0.2_seed_44",
+      "config_id": "e698a98c426994972818a49e17cbb68ba4ffa77165743a69e6ba75e25ec352ae",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "feature_extraction_fraction_0.5_seed_42",
+      "config_id": "8f4b9b91f30e79fcff8fa03c6553c115797dfc2bf05468bc71a00f3036aa725c",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "feature_extraction_fraction_0.5_seed_43",
+      "config_id": "2b42779e8cc189ac4cd5c75bec183d713fffde0aaa6b5cdb5b9dd3894dbcc434",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "feature_extraction_fraction_0.5_seed_44",
+      "config_id": "92e21d9d23ec870efc5956d25e14f4ea31b394c4b678678f18f327fc61dc2513",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "feature_extraction_fraction_1_seed_42",
+      "config_id": "888e29c08f147b5eef5d696b6fe5e6a8c4426210779731441210ddb0cc072de3",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "feature_extraction_fraction_1_seed_43",
+      "config_id": "9d9f3d6d5b85cc7035a0bdcf1d28e4726eb34650d808c3790c82b44bdaa5f6a5",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "feature_extraction_fraction_1_seed_44",
+      "config_id": "3d8d2a83ffd2870c88340bac49bf07d683c2d0e3b2fe3d93de5ef8202240513d",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.2_seed_42",
+      "config_id": "671e14003526fea60dbf8881a04e280c1989254de131d63a8187e9ab0375ff67",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.2_seed_43",
+      "config_id": "1fb21738c43ed43d629238af3adcc069a899f91ddb32de9bbf6e6d65609a8eb3",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.2_seed_44",
+      "config_id": "e30d475beb828e206b29101df143485211a52b217868da65151d27c13df7b4c8",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.5_seed_42",
+      "config_id": "54410af7b2453a64da043e6216f84e55757e6a353391c5f5c3e79bcc539072ea",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.5_seed_43",
+      "config_id": "684e051099b039839c0f65b6d622dd09866836ab9e9254c24556855d7a6188dd",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "full_fine_tuning_fraction_0.5_seed_44",
+      "config_id": "09db34336600418e333357a49479d57a8035aff9b23610175530b741cecf3ce2",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "full_fine_tuning_fraction_1_seed_42",
+      "config_id": "20a636a11e26c1c9f35e272ad02ea105a8fa549958637b7822a5c468dfcd6b5a",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "full_fine_tuning_fraction_1_seed_43",
+      "config_id": "aa6faf0e78afdf3ad56034b769cfd85062f025cc041e097a3890d367f048ee07",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "full_fine_tuning_fraction_1_seed_44",
+      "config_id": "e9f23be01dc6afb3acc3f4aed590f4e669ce57c2d13754bdf9d4d50ae3f2e921",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.2_seed_42",
+      "config_id": "841ab9e588def6ecc29a6fbdb2e9bab2d08c93baf6ca9290325ddc1045645e3d",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.2_seed_43",
+      "config_id": "a45af57dccc5d02329511154067062f66def64ec81ba58295bc383b0f7c70bb3",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.2_seed_44",
+      "config_id": "1fa4db6d7a8216a5ccab6070449e3a440e5e2dffa68a5334a7425febb428f6dc",
+      "split_id": "f0b3b632d85f25947c4bfab266427a91eebf82dcf03470d3e575393df7e7bf2f"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.5_seed_42",
+      "config_id": "dc8388423c3afd5a5e3d880aa0a36be0626fa3649831afa36b81a7f025fe58f4",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.5_seed_43",
+      "config_id": "ea657a33e2121878ba72e108701440a902a44fbc07e1bca1a7176d7f82d8362c",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_0.5_seed_44",
+      "config_id": "7b9797180e1b21ed42de69fef264fe2a6df062b03b9c6cef74162e272dff41bd",
+      "split_id": "7f66526281480dbe374577b85c1c178aed0b0ea98621e5c9427d0b0835fbb0c5"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_1_seed_42",
+      "config_id": "ea2d698c8968c2457f446458069b59754a7bad676bb65d58f593f28bfe4286ae",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_1_seed_43",
+      "config_id": "b0e5d53cf23d253a54e38031d2777842ca7e17ec0047b560f5842d70d56ffb85",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    },
+    {
+      "run": "partial_fine_tuning_fraction_1_seed_44",
+      "config_id": "d261ff9d7d7d90e862dc6159a3afdcc0e301c7d7f6fd0c70776be79dc1a98b0e",
+      "split_id": "2dbda52c2b151c0654b58eb61441f69043f65728b539e5bd21f3b3787b224d06"
+    }
+  ]
+}

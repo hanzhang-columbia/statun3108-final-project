@@ -1,0 +1,22 @@
+{
+  "trainval.txt": {
+    "lines": 3680,
+    "sha256": "408f3f609481b939c94634169e6413414b733a3faeba440cbdcc5c02142eebdc"
+  },
+  "test.txt": {
+    "lines": 3669,
+    "sha256": "a5454003774ffe01f4f322756d3ba5495bae21cb30bb217ab285dbfa2bef245c"
+  },
+  "mirror_url": "https://s3.amazonaws.com/fast-ai-imageclas/oxford-iiit-pet.tgz",
+  "mirror_archive_sha256": "3f1b76957366427dd5c12e3d48488be28dabd99a403bdb2b5100a83b9fd162d4",
+  "official_annotation_url": "https://thor.robots.ox.ac.uk/pets/annotations.tar.gz",
+  "official_annotation_md5": "95a8c909bbe2e81eed6a22bccdf3f68f",
+  "official_annotations_match": true,
+  "official_files_compared": [
+    "trainval.txt",
+    "test.txt",
+    "list.txt"
+  ],
+  "referenced_images_verified": 7349,
+  "trainval_test_disjoint": true
+}

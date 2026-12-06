@@ -1,0 +1,59 @@
+{
+  "source_repository": "https://github.com/hanzhang-columbia/statun3108-final-project",
+  "source_branch": "proposal/fine-tuning-transfer-learning",
+  "reference_commit": "ce50e8d22c9c2c471a70584657256c39b3ed438a",
+  "created_utc": "2026-12-06T21:14:19.132501+00:00",
+  "hardware": {
+    "chip": "Apple M4 Pro",
+    "memory_gib": 24,
+    "physical_cpu_cores": 14,
+    "performance_cpu_cores": 10,
+    "accelerator": "MPS"
+  },
+  "protocol": {
+    "strategies": [
+      "feature_extraction",
+      "partial_fine_tuning",
+      "full_fine_tuning"
+    ],
+    "training_fractions": [
+      0.2,
+      0.5,
+      1.0
+    ],
+    "training_seeds": [
+      42,
+      43,
+      44
+    ],
+    "split_seed": 42,
+    "validation_fraction": 0.15,
+    "epochs": 15,
+    "batch_size": 32,
+    "head_lr": 0.001,
+    "backbone_lr": 0.0001,
+    "weight_decay": 0.0001,
+    "batchnorm": "frozen",
+    "num_workers": 0,
+    "cpu_threads": 1
+  },
+  "preprocessing": "224px training augmentation and deterministic ImageNet evaluation transforms",
+  "source_sha256": {
+    "summarize_results.py": "95e380a499e6660bdaa6ec7031f4f29a4e83e4523d384d23a5a17d87991caf5f",
+    "experiment_utils.py": "6e78d23f73aca86fff6fd8a982bd0a17e0a12a42bdec3d5120bb2e03a3e44c09",
+    "requirements.txt": "ee60f4120558575b1e727d5bd719d3987ed29e0ae70698c7dbc52b646ea11150",
+    "train_feature_extraction.py": "42de7f42a46b7256f2107776691d2555e9b5d27c57a3f72f1c0f134b49a7d586",
+    "train.py": "b0c4f73deff1e5baddc376d20509a7998c43594f788abed152cb9d6d91069260",
+    "evaluate.py": "f4b9a0df6185fe9befdb1d97fe864351b296c2c68cba9d673c1336c481327deb",
+    "run_experiments.py": "65be607be828d4730e480953df1722d9a7c4cdf7724b4b5c25dd13533ec4f83a"
+  },
+  "timing_pilot": {
+    "fraction": 0.2,
+    "strategy": "full_fine_tuning",
+    "epochs": 1,
+    "threads4_loop_seconds": 7.554468374999999,
+    "threads1_loop_seconds": 5.269276167,
+    "used_for_hyperparameter_selection": false,
+    "note": "CPU thread count chosen for input-pipeline timing; learning recipe remains unchanged."
+  }
+}
