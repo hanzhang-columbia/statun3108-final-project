@@ -1,124 +1,139 @@
 # How Much Fine-Tuning Is Enough?
 
-A controlled study of ImageNet-pretrained ResNet18 transfer learning on the 37-breed Oxford-IIIT Pet dataset.
+A controlled transfer-learning study comparing feature extraction, partial fine-tuning, and full fine-tuning of ImageNet-pretrained ResNet18 on the 37-class Oxford-IIIT Pet dataset.
 
-**Status:** the experimental pipeline and report draft are implemented. Real Oxford-IIIT Pet experiments have not been run in this delivery. Synthetic smoke tests verify software behavior only. The original proposal is retained unchanged.
+<sub>Completed study · 27 real-data runs · Apple M4 Pro (MPS) · December 6, 2026</sub>
 
-中文使用说明见 [开始使用.txt](docs/开始使用.txt)。
+## Project summary
 
-[Open the notebook in Google Colab](https://colab.research.google.com/github/hanzhang-columbia/statun3108-final-project/blob/proposal/fine-tuning-transfer-learning/notebooks/run_in_colab.ipynb).
+This project investigates how much of a pretrained image classifier needs to be updated when the target task has different amounts of labeled data. We compare three ResNet18 transfer-learning strategies at 20%, 50%, and 100% of the available training data, using three paired training seeds per condition.
 
-## Research design
+**All 27 real-data training runs and their held-out test evaluations are complete.** The archived verification record confirms 27 completed runs, 27 validation-selected checkpoints, 99,063 independently checked test predictions, and three seeds in each of the nine experimental groups.
 
-| Strategy | Updated parameters | Backbone learning rate |
-| --- | --- | --- |
-| Feature extraction | Classification head | Frozen |
-| Partial fine tuning | `layer4` and classification head | 0.0001 |
-| Full fine tuning | All parameters | 0.0001 |
+The main result is that **feature extraction offered the best accuracy–compute trade-off in this experiment**. It achieved the highest mean test accuracy at the 20% and 50% data budgets. At 100% data, all three strategies were close to 89.8% test accuracy, while full fine-tuning took about twice as long as feature extraction.
 
-Every strategy uses a head learning rate of 0.001, AdamW, weight decay 0.0001, cosine decay, 15 epochs, and batch size 32. BatchNorm running statistics are frozen in the primary experiment; affine parameters follow the strategy's trainability. Treat this as a comparison of specified transfer-learning recipes, not a universal optimum for each method.
+## Research questions
 
-The main grid has 3 strategies × 3 data fractions (20%, 50%, 100%) × 3 training seeds (42, 43, 44) = **27 runs**. The data split seed remains 42. Fractions refer to the training portion **after** holding out validation. Smaller fractions are nested within larger fractions. All methods and training seeds use the same selected examples for each fraction. See [the protocol](docs/experiment_protocol.md) for statistical interpretation and limitations.
+1. At a fixed training-data fraction, how do feature extraction, partial fine-tuning, and full fine-tuning compare in test accuracy and macro F1?
+2. What additional training time and trainable parameters accompany deeper adaptation?
+3. Does the benefit of deeper adaptation change as more labeled training data become available?
 
-## Install
+## Experimental design
 
-Use Python 3.9–3.12; the pinned packages require an environment with compatible wheels. From this repository's root:
+### Dataset and split
+
+- **Dataset:** Oxford-IIIT Pet, 37 breeds, using the official torchvision trainval/test partitions.
+- **Validation:** 551 images, held out stratified from trainval with split seed 42.
+- **Training pool:** 3,129 images after the validation holdout.
+- **Training budgets:** 625 images (nominal 20%), 1,549 images (nominal 50%), and 3,129 images (100%). Per-class rounding means the realized fractions are approximate.
+- **Test:** 3,669 official held-out images. Test data were not used for training, checkpoint selection, or strategy selection.
+
+### Compared strategies
+
+| Strategy | Trainable components | Trainable parameters |
+|---|---|---:|
+| Feature extraction | Classification head (fc) | 18,981 |
+| Partial fine-tuning | Final residual stage (layer4) and fc | 8,412,709 |
+| Full fine-tuning | Entire ResNet18 | 11,195,493 |
+
+### Shared training protocol
+
+| Setting | Value |
+|---|---|
+| Pretrained backbone | ResNet18, ImageNet-1K V1 |
+| Optimizer | AdamW |
+| Head learning rate | 0.001 |
+| Active backbone learning rate | 0.0001 |
+| Weight decay | 0.0001 |
+| Learning-rate schedule | Cosine decay |
+| Epochs | 15 |
+| Batch size | 32 |
+| BatchNorm running statistics | Frozen |
+| Training seeds | 42, 43, 44 |
+| Hardware | Apple M4 Pro, 24 GiB RAM, MPS |
+| CPU threads / data-loader workers | 1 / 0 |
+
+The complete grid is 3 strategies × 3 training fractions × 3 seeds = **27 runs**. Training subsets are stratified and nested across fractions. The same data split and subset selection are used across strategies and seeds.
+
+## Results
+
+All values below are mean ± sample standard deviation across three training seeds. Accuracy and macro F1 are percentages.
+
+### Held-out test performance
+
+| Strategy | Training data | Test accuracy | Test macro F1 |
+|---|---:|---:|---:|
+| Feature extraction | 20% | **87.26 ± 0.53** | **87.08 ± 0.54** |
+| Feature extraction | 50% | **89.10 ± 0.40** | **88.94 ± 0.41** |
+| Feature extraction | 100% | 89.76 ± 0.11 | 89.63 ± 0.13 |
+| Partial fine-tuning | 20% | 85.02 ± 0.51 | 85.01 ± 0.52 |
+| Partial fine-tuning | 50% | 88.53 ± 0.68 | 88.43 ± 0.71 |
+| Partial fine-tuning | 100% | 89.83 ± 0.74 | 89.71 ± 0.73 |
+| Full fine-tuning | 20% | 83.57 ± 0.67 | 83.54 ± 0.76 |
+| Full fine-tuning | 50% | 87.99 ± 0.37 | 87.95 ± 0.38 |
+| Full fine-tuning | 100% | **89.88 ± 0.55** | **89.81 ± 0.52** |
+
+### Mean training time per run
+
+Training time is the synchronized training-loop time including data loading. It excludes downloads, setup, final test evaluation, and plotting.
+
+| Strategy | 20% data | 50% data | 100% data |
+|---|---:|---:|---:|
+| Feature extraction | 24.0 s | 59.9 s | 120.2 s |
+| Partial fine-tuning | 29.3 s | 72.6 s | 146.5 s |
+| Full fine-tuning | 48.9 s | 121.3 s | 243.0 s |
+
+### Result visualization
+
+![Validation and test accuracy, macro F1, and training time across strategies and data fractions](results/local_mps_20261206/comparison.png)
+
+The full numerical table is also available in [LaTeX format](results/local_mps_20261206/results_table.tex).
+
+## Key findings
+
+- **At 20% and 50% training data, feature extraction performed best.** Its mean test accuracy was 87.26% and 89.10%, respectively, above the partial and full fine-tuning results.
+- **At 100% training data, the three strategies converged to similar test accuracy.** Feature extraction reached 89.76%, partial fine-tuning 89.83%, and full fine-tuning 89.88%.
+- **The small full-data accuracy difference came with a substantial time cost.** Full fine-tuning took about 243 seconds per run, compared with about 120 seconds for feature extraction. Its mean test accuracy advantage over feature extraction was only about 0.12 percentage points.
+- **The pre-specified validation decision rule selected feature extraction at all three data budgets.** The rule was frozen before test evaluation: among strategies within one percentage point of the highest mean validation accuracy, choose the one with lower mean training time. Test scores were not used to make this selection.
+
+These findings apply to the tested ResNet18 recipes, dataset, fixed split, and 15-epoch budget. They do not establish that feature extraction is universally better than fine-tuning.
+
+## Statistical interpretation and limitations
+
+Each cell has three training seeds on one fixed data split. The reported standard deviations and exploratory paired intervals describe variation across those seeds conditional on that split; they do not measure variation across new dataset splits. The paired intervals are unadjusted for multiple comparisons and should not be treated as confirmatory significance tests.
+
+The experiment studies one dataset and one backbone. ImageNet pretraining may include related animal categories, and original image-level overlap with pretraining data was not audited. The fixed learning-rate schedule and epoch budget may also favor some recipes over others. Training time is specific to the recorded Apple M4 Pro/MPS environment and should not be compared directly with timings from other hardware.
+
+## Reproducibility and artifacts
+
+The completed local study is archived under [results/local_mps_20261206/](results/local_mps_20261206/).
+
+- [Experiment details and result notes](results/local_mps_20261206/README.md)
+- [Grouped summary CSV](results/local_mps_20261206/summary.csv)
+- [All 27 run-level results](results/local_mps_20261206/runs.csv)
+- [Paired seed differences and exploratory intervals](results/local_mps_20261206/paired_differences.csv)
+- [Validation-only strategy selection](results/local_mps_20261206/validation_decision.json)
+- [Independent verification record](results/local_mps_20261206/verification.json)
+- [Dataset provenance](results/local_mps_20261206/dataset_provenance.json)
+- [Study configuration and hardware details](results/local_mps_20261206/study_plan.json)
+- [Downloadable archive of 298 small artifacts](results/local_mps_20261206/local_results_small.zip)
+
+The archive includes frozen source code, run configurations, split metadata, training histories, learning curves, metrics, predictions, confusion matrices, summaries, and logs. Dataset images and the 27 PyTorch checkpoint files are intentionally excluded; the checkpoints remain on the original experiment machine. Some archived commands contain original local paths and need adjustment before reuse elsewhere.
+
+To install the project dependencies and run the software tests:
 
 ```bash
 python -m venv .venv
-# macOS / Linux
-source .venv/bin/activate
-# Windows PowerShell instead: .venv\Scripts\Activate.ps1
+source .venv/bin/activate  # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -r code/requirements.txt
-```
-
-The exact direct dependency versions are pinned. The local checks used Python 3.9.6 on Apple Silicon, CPU. Each run records actual library versions and source fingerprints. CUDA comparisons should use the same GPU, package versions, batch size, and worker count. GPU training is recommended for the complete grid. Dataset downloads require roughly 800 MB, plus extracted files, pretrained weights, and checkpoints. Plan for several GB of disk space.
-
-## Verify before expensive training
-
-```bash
 python -m unittest discover -s tests -v
-python code/run_experiments.py --smoke-test --epochs 1 --fractions 0.2 --seeds 42 --results-dir results/smoke --device cpu --execute
-python code/evaluate.py --results-dir results/smoke --device cpu
-python code/summarize_results.py --results-dir results/smoke --include-synthetic
 ```
 
-Smoke mode uses balanced random 64×64 tensors and random model weights; it downloads nothing. Its outputs are marked synthetic and are rejected by the research summarizer unless `--include-synthetic` is explicitly supplied. Never put smoke scores in the final report.
+The experiment protocol and analysis implementation are documented in [docs/experiment_protocol.md](docs/experiment_protocol.md). A Google Colab notebook for running the experiment pipeline is available [here](https://colab.research.google.com/github/hanzhang-columbia/statun3108-final-project/blob/proposal/fine-tuning-transfer-learning/notebooks/run_in_colab.ipynb).
 
-## Train the main experiment
+## References
 
-First print the planned commands without starting training:
-
-```bash
-python code/run_experiments.py --results-dir results/main --device cuda
-```
-
-Then execute the fixed protocol:
-
-```bash
-python code/run_experiments.py --results-dir results/main --device cuda --execute
-```
-
-Use `--device mps` for Apple Silicon, `--device cpu` for CPU, or `--device auto`. The first real run downloads images and ImageNet weights. `--no-download` disables dataset downloads only; pretrained weights still need to be cached. Do not change settings or source code partway through a suite. Repeating the identical command skips completed runs after checking their configuration. Incomplete runs are never treated as complete; move an interrupted run's folder aside before rerunning. This is restart at the run level, not resumption of an optimizer state.
-
-For an individual run:
-
-```bash
-python code/train.py --strategy partial_fine_tuning --train-fraction 0.2 --seed 42 --output-dir results/partial_example --device cuda
-```
-
-`code/train_feature_extraction.py` remains available for the original baseline command. Output directories must be empty to avoid silently overwriting results. Compared with the original baseline, the unified primary recipe uses AdamW, cosine decay, and 15 epochs; rerun the frozen baseline for valid comparisons rather than mixing older results with this suite.
-
-## Fix choices on validation, then evaluate test
-
-```bash
-python code/summarize_results.py --results-dir results/main
-```
-
-Inspect validation scores, convergence, and training time. If a learning-rate pilot or protocol change is needed, use a separate results directory and only validation data. Freeze the final protocol before opening any test results. Record that decision in the report. Then evaluate every prespecified checkpoint once:
-
-```bash
-python code/evaluate.py --results-dir results/main --device cuda
-python code/summarize_results.py --results-dir results/main
-```
-
-The evaluator skips runs that already have test results. Move dataset locations with `--data-dir /new/path` if needed. Checkpoints contain model weights and class order; they do not require an ImageNet weight download during evaluation.
-
-The suite does not touch test data during training. The official torchvision trainval/test partition is respected. This isolates test selection from model development, but does not guarantee the original dataset has no duplicate images or overlap with ImageNet pretraining.
-
-## Outputs
-
-Each run contains:
-
-- `config.json`, `environment.json`, `split.json`: configuration, software/hardware, source hash, split indices and image IDs.
-- `history.csv`, `learning_curves.png`: augmented training metrics and deterministic validation metrics per epoch.
-- `best_model.pt`: checkpoint selected by validation accuracy, then validation loss, then earliest epoch.
-- `metrics.json`: completion marker, validation performance, deterministic training accuracy, parameters and timing.
-- After test evaluation: `predictions.csv`, `per_class_metrics.csv`, `confusion_matrix.csv`, `confusion_matrix.png`, and added test metrics.
-
-`summary/` contains per-run values, grouped means and sample standard deviations, paired differences with exploratory t intervals, a comparison figure, and `results_table.tex`. Each metric has its own sample count; inspect these counts before reporting an incomplete suite. With one seed, SD and intervals are left blank, not represented as zero.
-
-Training time measures synchronized training batches including input loading. Loop time additionally includes validation and best-state copying. Neither includes dataset/weight downloads, model setup, final train/test evaluation, or plotting. Timing includes first-epoch startup and is not a calibrated throughput benchmark.
-
-## Report and Colab
-
-- [English report draft](report/final_report.tex): introduction, hypotheses, methods, analysis plan, limitations, and explicit fields for results and conclusions.
-- [Experiment protocol](docs/experiment_protocol.md): operational definitions and reporting requirements.
-- [Google Colab notebook](notebooks/run_in_colab.ipynb): clone this GitHub branch, install, test, run the main grid, evaluate and download outputs. The setup cell prints the checked-out commit and reuses it on reruns. Select a GPU runtime first. Set the execution switches deliberately.
-- [Validation record](docs/validation_record.txt): what was actually checked in this delivery.
-
-Compile the report from the `report` directory in a LaTeX environment:
-
-```bash
-pdflatex final_report.tex
-pdflatex final_report.tex
-```
-
-After the main suite is summarized, the report automatically includes `../results/main/summary/results_table.tex` and `comparison.png`. Replace all pending statements using actual output before submission. Add authors, course-specific requirements, hardware, and measured results; no conclusions about winning strategies are supplied without evidence.
-
-## Sources
-
-- Parkhi et al. (2012), [Cats and Dogs and the Oxford-IIIT Pet dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/).
+- Parkhi et al. (2012), [Cats and Dogs / Oxford-IIIT Pet dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/).
 - He et al. (2016), [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385).
 - [Torchvision ResNet18 weights and preprocessing](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html).
 - [PyTorch transfer learning tutorial](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html).
